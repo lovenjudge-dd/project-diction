@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Diction</title>
+  <meta name="description" content="Project Diction — an AI-powered English dictionary with IPA, audio, morphology, semantics, idioms and quizzes." />
+  <meta name="theme-color" content="#2b2a8c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#/" class="brand" aria-label="Project Diction home">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span>Project Diction</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#/words">Words</a>
+        <a href="#/idioms">Idioms</a>
+        <a href="#/pronunciation">Pronunciation</a>
+        <a href="#/quiz">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="brand small"><span class="brand-mark" aria-hidden="true">D</span> Project Diction</span>
+      <span>Data: Free Dictionary API · Wiktionary · Datamuse · AI analysis: Google Gemini</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
