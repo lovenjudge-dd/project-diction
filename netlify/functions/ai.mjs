@@ -2,7 +2,8 @@
 // The Gemini API key lives ONLY in Netlify: Project configuration → Environment variables → GEMINI_API_KEY
 // Optional: GEMINI_MODEL (default: gemini-flash-latest)
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+// Tried in order until one works (model names change over time)
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"].filter(Boolean);
 const ENDPOINT = (m) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 
@@ -80,10 +81,48 @@ function clean(text) {
     .trim();
 }
 
-export default async (req) => {
-  if (req.method !== "POST") return json(405, { error: "Use POST" });
+async function callGemini(key, prompt, temperature) {
+  let last = { status: 0, message: "No model tried" };
+  for (const model of MODELS) {
+    const res = await fetch(ENDPOINT(model), {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature },
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      return { ok: true, model, text };
+    }
+    const err = await res.json().catch(() => ({}));
+    last = { status: res.status, model, message: err?.error?.message || res.statusText };
+    // Only try the next model if this one doesn't exist / isn't allowed
+    if (![400, 403, 404].includes(res.status)) break;
+  }
+  return { ok: false, ...last };
+}
 
-  const key = process.env.GEMINI_API_KEY;
+export default async (req) => {
+  const key = (process.env.GEMINI_API_KEY || "").trim();
+
+  // Health check: open /.netlify/functions/ai in the browser
+  if (req.method === "GET") {
+    if (!key) return json(200, { ok: false, problem: "GEMINI_API_KEY is not set for Functions. Add it, then redeploy." });
+    const r = await callGemini(key, 'Return JSON: {"hello":"world"}', 0).catch((e) => ({ ok: false, message: String(e) }));
+    return json(200, {
+      ok: r.ok,
+      keyPrefix: key.slice(0, 3) + "…",
+      keyLength: key.length,
+      modelsTried: MODELS,
+      model: r.model,
+      ...(r.ok ? { reply: r.text.slice(0, 80) } : { status: r.status, problem: r.message }),
+    });
+  }
+
+  if (req.method !== "POST") return json(405, { error: "Use POST" });
   if (!key) return json(503, { error: "AI is not set up yet (missing GEMINI_API_KEY)." });
 
   let body;
@@ -105,26 +144,14 @@ export default async (req) => {
     type === "word" ? wordPrompt(query) : type === "idiom" ? idiomPrompt(query) : quizPrompt(query);
 
   try {
-    const res = await fetch(ENDPOINT(MODEL), {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: type === "quiz" ? 0.9 : 0.3,
-        },
-      }),
-    });
-
-    if (res.status === 429) return json(429, { error: "AI limit reached. Try again later." });
-    if (!res.ok) return json(502, { error: `AI error (${res.status})` });
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    const parsed = JSON.parse(clean(text));
-    return json(200, parsed);
+    const r = await callGemini(key, prompt, type === "quiz" ? 0.9 : 0.3);
+    if (!r.ok) {
+      console.error("Gemini error", r.status, r.model, r.message);
+      return json(r.status === 429 ? 429 : 502, { error: r.status === 429 ? "AI limit reached. Try again later." : `AI error (${r.status}): ${r.message}` });
+    }
+    return json(200, JSON.parse(clean(r.text)));
   } catch (err) {
+    console.error("AI request failed", err);
     return json(502, { error: "AI request failed" });
   }
 };
