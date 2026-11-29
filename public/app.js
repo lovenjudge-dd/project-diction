@@ -93,7 +93,10 @@
     };
   }
 
+  // AI (Gemini) is switched off for now. Set to true and restore netlify/functions/ai.mjs to bring it back.
+  const AI_ENABLED = false;
   async function askAI(type, query = "") {
+    if (!AI_ENABLED) throw new Error("AI disabled");
     if (window.PD_AI) return window.PD_AI(type, query); // preview mode only
     const res = await fetch("/.netlify/functions/ai", {
       method: "POST",
@@ -235,7 +238,7 @@
       <section class="hero">
         <div class="hero-inner">
           <div class="hero-text">
-            <p class="hero-kicker">AI-powered English dictionary</p>
+            <p class="hero-kicker">Free English dictionary</p>
             <h1>Welcome to Project Diction</h1>
             <p class="lede">Look up any word to see how it sounds, what it means, and how it was formed.</p>
             ${searchBar("", "Search any English word…", "word", true)}
@@ -365,7 +368,7 @@
     const cached = cache.get("word:" + norm(query));
     const [dictR, aiR, wikiR, dmR] = await Promise.allSettled([
       fetchDictionary(query),
-      cached ? Promise.resolve(cached) : askAI("word", query),
+      cached && AI_ENABLED ? Promise.resolve(cached) : askAI("word", query),
       fetchWiktionary(query),
       fetchDatamuse(query),
     ]);
@@ -422,7 +425,7 @@
         variations: ai?.variations?.length ? "ai" : variations.length ? "dm" : "",
         example: d?.example ? "dict" : ai?.example ? "ai" : "",
       },
-      notice: ai ? "" : `AI analysis is unavailable right now. Showing data from the free dictionary APIs only.${aiR.status === "rejected" && aiR.reason?.message ? ` (Reason: ${aiR.reason.message})` : ""}`,
+      notice: ai || !AI_ENABLED ? "" : "AI analysis is unavailable right now. Showing data from the free dictionary APIs only.",
     });
   }
 
@@ -469,13 +472,22 @@
       </article>`;
   }
 
+  // Free Dictionary API also has many idioms/phrases (e.g. "break a leg")
+  async function idiomFromDictionary(q) {
+    const d = await fetchDictionary(q).catch(() => null);
+    if (!d || !d.meaning) throw new Error("notfound");
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q)}`).then((r) => r.json()).catch(() => []);
+    const examples = res.flatMap((e) => (e.meanings || []).flatMap((m) => (m.definitions || []).map((x) => x.example).filter(Boolean)));
+    return { found: true, idiom: d.word, ipa: d.ipa, meaning: d.meaning, examples: examples.slice(0, 3) };
+  }
+
   async function pageIdiom(query) {
     const local = findIdiom(query);
     if (local) return renderIdiom(local, false);
     app.innerHTML = `${searchBar(query, "Search an idiom…", "idiom")}<div class="loading"><span class="spinner"></span>Looking up “${esc(query)}”…</div>`;
     try {
       const cached = cache.get("idiom:" + norm(query));
-      const data = cached || (await askAI("idiom", query));
+      const data = (AI_ENABLED && cached) || (AI_ENABLED ? await askAI("idiom", query) : await idiomFromDictionary(query));
       if (data.found === false) throw new Error("notfound");
       if (!cached) cache.set("idiom:" + norm(query), data);
       renderIdiom(data, true);
@@ -484,7 +496,7 @@
         ${searchBar(query, "Search an idiom…", "idiom")}
         <div class="empty"><div class="empty-mark">?</div><h2>No idiom found</h2>
         <p>We couldn't find <strong>“${esc(query)}”</strong>.</p>
-        <p class="muted">${err.message === "notfound" ? "Check the wording and try again." : "AI search is unavailable right now — try one of the featured idioms."}</p>
+        <p class="muted">${err.message === "notfound" ? "Check the wording and try again." : "We couldn't load this idiom right now — try one of the featured idioms."}</p>
         <p><a class="btn" href="#/idioms">See featured idioms</a></p></div>`;
     }
   }
@@ -609,19 +621,19 @@
         <p class="lede">Five multiple-choice questions on meaning, spelling, pronunciation and word formation.</p>
       </header>
       <div class="start-grid">
-        <button class="start" id="startAI" type="button">
+        ${AI_ENABLED ? `<button class="start" id="startAI" type="button">
           <span class="feature-icon">${ICON.check}</span>
           <b>AI quiz</b><small>New questions every time</small>
-        </button>
+        </button>` : ""}
         <button class="start" id="startLocal" type="button">
           <span class="feature-icon">${ICON.book}</span>
-          <b>Quick quiz</b><small>From the featured words — works offline</small>
+          <b>Start quiz</b><small>5 random questions from the featured words</small>
         </button>
       </div>`;
     const done = (score, total) => scoreScreen("Your score", score, total, "Try again", pageQuiz);
     document.getElementById("startLocal").onclick = () =>
       runQuestions(localQuiz(), { title: "Quiz", onDone: done, sourceNote: "Featured words" });
-    document.getElementById("startAI").onclick = async () => {
+    if (AI_ENABLED) document.getElementById("startAI").onclick = async () => {
       app.innerHTML = `<div class="loading"><span class="spinner"></span>Generating your quiz…</div>`;
       let qs = null;
       try { qs = validAIQuiz(await askAI("quiz")); } catch {}
