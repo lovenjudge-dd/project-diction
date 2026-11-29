@@ -238,7 +238,6 @@
       <section class="hero">
         <div class="hero-inner">
           <div class="hero-text">
-            <p class="hero-kicker">Free English dictionary</p>
             <h1>Welcome to Project Diction</h1>
             <p class="lede">Look up any word to see how it sounds, what it means, and how it was formed.</p>
             ${searchBar("", "Search any English word…", "word", true)}
