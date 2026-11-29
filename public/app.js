@@ -422,7 +422,7 @@
         variations: ai?.variations?.length ? "ai" : variations.length ? "dm" : "",
         example: d?.example ? "dict" : ai?.example ? "ai" : "",
       },
-      notice: ai ? "" : "AI analysis is unavailable right now. Showing data from the free dictionary APIs only.",
+      notice: ai ? "" : `AI analysis is unavailable right now. Showing data from the free dictionary APIs only.${aiR.status === "rejected" && aiR.reason?.message ? ` (Reason: ${aiR.reason.message})` : ""}`,
     });
   }
 
