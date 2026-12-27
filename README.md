@@ -1,15 +1,30 @@
 # Project Diction
 
-A free English dictionary: meaning, IPA, audio, morphology (word formation process), semantics, variations, reference and example sentence, plus idioms, pronunciation practice and a 5-question quiz.
+A free English dictionary site. For each word it shows the meaning, IPA, audio, word formation process (morphology), semantics, variations, an example sentence and references. There's also an idioms page, pronunciation practice and a 5 question quiz.
 
-## Data sources (free, no API key)
-- **Free Dictionary API** – meaning, IPA, recorded audio, examples
-- **Wiktionary** – IPA and etymology → word formation process
-- **Datamuse** – synonyms, antonyms, broader terms, rhymes, related forms, autocomplete, "Did you mean"
-- **public/data.js** – 12 verified featured words and 8 idioms (edit to add more)
+Plain HTML, CSS and JS with no build step. Everything the site needs is in `public/`.
+
+## Data
+
+None of these need an API key.
+
+- Free Dictionary API: meaning, IPA, recorded audio, examples
+- Wiktionary: IPA and etymology (used to get the word formation process)
+- Datamuse: synonyms, antonyms, broader terms, rhymes, related forms, autocomplete and "did you mean"
+- `public/data.js`: 12 featured words and 8 idioms, add more there
+
+## Running locally
+
+Serve the `public` folder with any static server, for example:
+
+```
+python3 -m http.server -d public
+```
 
 ## Deploy
-Connected to Netlify: every push to `main` deploys automatically. Netlify publishes the `public/` folder.
 
-## AI (optional, currently off)
-`AI_ENABLED = false` in `public/app.js`. To bring Gemini back, set it to `true`, restore `netlify/functions/ai.mjs` from git history, and add `GEMINI_API_KEY` in Netlify.
+The site is on Netlify and publishes the `public/` folder. Every push to `main` deploys.
+
+## Gemini (turned off)
+
+`AI_ENABLED` is set to `false` in `public/app.js`. To turn it back on, set it to `true`, restore `netlify/functions/ai.mjs` from git history and add `GEMINI_API_KEY` in Netlify.

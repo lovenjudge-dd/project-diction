@@ -1,20 +1,33 @@
-// Project Diction — built-in, verified entries.
-// These always work (even without AI) and are used for the offline quiz & practice.
-// To add a word: copy one entry and edit it.
+// Featured words and idioms. The word list, word of the day, quiz and
+// listening practice all use these, so they work without any API.
+// To add a word, copy an entry and change the fields.
 
-const YULE = "Yule, G. (2020). The Study of Language (7th ed.). Cambridge University Press — Ch. 5: Word Formation.";
-const mw = (w) => ({ label: `Merriam-Webster: "${w}"`, url: `https://www.merriam-webster.com/dictionary/${encodeURIComponent(w)}` });
+const YULE =
+  "Yule, G. (2020). The Study of Language (7th ed.). Cambridge University Press — Ch. 5: Word Formation.";
+const mw = (w) => ({
+  label: `Merriam-Webster: "${w}"`,
+  url: `https://www.merriam-webster.com/dictionary/${encodeURIComponent(w)}`,
+});
 
 window.WORDS = [
   {
     word: "backburner",
     pos: "noun",
     ipa: "/ˈbækˌbɜːrnər/",
-    meaning: "A state of low priority; something temporarily set aside to be dealt with later. Often used in the phrase \"on the back burner.\"",
+    meaning:
+      'A state of low priority; something temporarily set aside to be dealt with later. Often used in the phrase "on the back burner."',
     short: "a state of low priority; set aside for later",
-    morphology: { process: "Compounding", breakdown: "back + burner — two free morphemes joined into one word" },
-    semantics: "Figurative (metaphorical) extension from cooking: a pot on the back burner of a stove simmers while attention goes to the front. Connotes delay and secondary importance; opposite of \"front burner\".",
-    variations: ["back burner (open compound)", "back-burner (adjective / verb)", "put on the back burner (idiom)"],
+    morphology: {
+      process: "Compounding",
+      breakdown: "back + burner — two free morphemes joined into one word",
+    },
+    semantics:
+      'Figurative (metaphorical) extension from cooking: a pot on the back burner of a stove simmers while attention goes to the front. Connotes delay and secondary importance; opposite of "front burner".',
+    variations: [
+      "back burner (open compound)",
+      "back-burner (adjective / verb)",
+      "put on the back burner (idiom)",
+    ],
     example: "We put the expansion plans on the backburner while we focused on funding.",
     misspellings: ["backburnner", "bakburner", "backbruner"],
     refs: [mw("back burner"), YULE],
@@ -25,8 +38,13 @@ window.WORDS = [
     ipa: "/ˌsɛrənˈdɪpɪti/",
     meaning: "The occurrence of fortunate events or discoveries by chance.",
     short: "finding something good by lucky chance",
-    morphology: { process: "Coinage", breakdown: "Invented by writer Horace Walpole (1754), from the Persian fairy tale \"The Three Princes of Serendip\" + the suffix -ity" },
-    semantics: "Positive connotation; associated with luck, accident, and pleasant surprise. Implies the discovery was not planned.",
+    morphology: {
+      process: "Coinage",
+      breakdown:
+        'Invented by writer Horace Walpole (1754), from the Persian fairy tale "The Three Princes of Serendip" + the suffix -ity',
+    },
+    semantics:
+      "Positive connotation; associated with luck, accident, and pleasant surprise. Implies the discovery was not planned.",
     variations: ["serendipitous (adjective)", "serendipitously (adverb)"],
     example: "Meeting my business partner on a delayed flight was pure serendipity.",
     misspellings: ["serendipidy", "serendepity", "serindipity"],
@@ -38,7 +56,10 @@ window.WORDS = [
     ipa: "/brʌntʃ/",
     meaning: "A late-morning meal eaten instead of breakfast and lunch.",
     short: "a late-morning meal replacing breakfast and lunch",
-    morphology: { process: "Blending", breakdown: "br(eakfast) + (l)unch — the beginning of one word joined to the end of another" },
+    morphology: {
+      process: "Blending",
+      breakdown: "br(eakfast) + (l)unch — the beginning of one word joined to the end of another",
+    },
     semantics: "Combines the meanings of both source words; associated with weekends and leisure.",
     variations: ["brunches (plural)", "to brunch (verb, informal)"],
     example: "We usually have brunch with my cousins on Sundays.",
@@ -64,8 +85,11 @@ window.WORDS = [
     ipa: "/læb/",
     meaning: "A room or building equipped for scientific experiments or research.",
     short: "a room for scientific experiments",
-    morphology: { process: "Clipping", breakdown: "lab(oratory) — a longer word shortened to its first syllable" },
-    semantics: "Same meaning as \"laboratory\" but more informal.",
+    morphology: {
+      process: "Clipping",
+      breakdown: "lab(oratory) — a longer word shortened to its first syllable",
+    },
+    semantics: 'Same meaning as "laboratory" but more informal.',
     variations: ["laboratory (full form)", "labs (plural)", "lab coat, computer lab"],
     example: "Our chemistry class meets in the lab every Thursday.",
     misspellings: ["labb", "lob", "leb"],
@@ -75,9 +99,14 @@ window.WORDS = [
     word: "NASA",
     pos: "noun (proper)",
     ipa: "/ˈnæsə/",
-    meaning: "The National Aeronautics and Space Administration, the U.S. government agency for space exploration.",
+    meaning:
+      "The National Aeronautics and Space Administration, the U.S. government agency for space exploration.",
     short: "the U.S. space agency",
-    morphology: { process: "Acronym", breakdown: "N(ational) A(eronautics and) S(pace) A(dministration) — initial letters pronounced as a single word" },
+    morphology: {
+      process: "Acronym",
+      breakdown:
+        "N(ational) A(eronautics and) S(pace) A(dministration) — initial letters pronounced as a single word",
+    },
     semantics: "Proper noun; associated with space, rockets, astronauts, and science.",
     variations: ["NASA's (possessive)"],
     example: "NASA plans to send astronauts back to the Moon.",
@@ -88,9 +117,14 @@ window.WORDS = [
     word: "FBI",
     pos: "noun (proper)",
     ipa: "/ˌɛf biː ˈaɪ/",
-    meaning: "The Federal Bureau of Investigation, the main federal law-enforcement agency of the United States.",
+    meaning:
+      "The Federal Bureau of Investigation, the main federal law-enforcement agency of the United States.",
     short: "the U.S. federal investigation agency",
-    morphology: { process: "Initialism", breakdown: "F(ederal) B(ureau of) I(nvestigation) — each letter is pronounced separately (unlike an acronym)" },
+    morphology: {
+      process: "Initialism",
+      breakdown:
+        "F(ederal) B(ureau of) I(nvestigation) — each letter is pronounced separately (unlike an acronym)",
+    },
     semantics: "Proper noun; associated with crime, investigation, and law enforcement.",
     variations: ["FBI agent", "the Bureau (informal)"],
     example: "The FBI opened an investigation into the case.",
@@ -103,8 +137,12 @@ window.WORDS = [
     ipa: "/ʌnˈhæpinəs/",
     meaning: "The state of not being happy; sadness.",
     short: "the state of not being happy",
-    morphology: { process: "Affixation (Derivation)", breakdown: "un- (prefix) + happy (root) + -ness (suffix)" },
-    semantics: "Negative feeling; \"un-\" reverses the meaning of \"happy\", and \"-ness\" turns the adjective into a noun.",
+    morphology: {
+      process: "Affixation (Derivation)",
+      breakdown: "un- (prefix) + happy (root) + -ness (suffix)",
+    },
+    semantics:
+      'Negative feeling; "un-" reverses the meaning of "happy", and "-ness" turns the adjective into a noun.',
     variations: ["unhappy (adjective)", "unhappily (adverb)", "happiness (antonym)"],
     example: "Her unhappiness at work made her look for a new job.",
     misspellings: ["unhapiness", "unhappyness", "unhappines"],
@@ -116,7 +154,10 @@ window.WORDS = [
     ipa: "/ˈɛdɪt/",
     meaning: "To prepare written or recorded material by correcting, shortening, or changing it.",
     short: "to correct or change written material",
-    morphology: { process: "Back-formation", breakdown: "Formed from the noun \"editor\" by removing what looked like the suffix -or" },
+    morphology: {
+      process: "Back-formation",
+      breakdown: 'Formed from the noun "editor" by removing what looked like the suffix -or',
+    },
     semantics: "Action verb; associated with writing, video, and publishing.",
     variations: ["editor (source word)", "edited, editing", "edition"],
     example: "Please edit your essay before submitting it.",
@@ -127,9 +168,13 @@ window.WORDS = [
     word: "google",
     pos: "verb",
     ipa: "/ˈɡuːɡəl/",
-    meaning: "To search for information on the internet, especially using the Google search engine.",
+    meaning:
+      "To search for information on the internet, especially using the Google search engine.",
     short: "to search for something online",
-    morphology: { process: "Conversion", breakdown: "The brand name Google (noun) used as a verb without adding any affix" },
+    morphology: {
+      process: "Conversion",
+      breakdown: "The brand name Google (noun) used as a verb without adding any affix",
+    },
     semantics: "Informal; brand name that became a general action word.",
     variations: ["googled, googling", "Google (brand name)"],
     example: "I googled the meaning of the word before class.",
@@ -140,9 +185,13 @@ window.WORDS = [
     word: "karaoke",
     pos: "noun",
     ipa: "/ˌkæriˈoʊki/",
-    meaning: "Entertainment in which people sing along to recorded music, usually following lyrics on a screen.",
+    meaning:
+      "Entertainment in which people sing along to recorded music, usually following lyrics on a screen.",
     short: "singing along to recorded music",
-    morphology: { process: "Borrowing", breakdown: "Borrowed from Japanese: kara (\"empty\") + ōke (short for ōkesutora, \"orchestra\")" },
+    morphology: {
+      process: "Borrowing",
+      breakdown: 'Borrowed from Japanese: kara ("empty") + ōke (short for ōkesutora, "orchestra")',
+    },
     semantics: "Associated with parties, fun, and bars; very popular in the Philippines and Asia.",
     variations: ["karaoke bar", "karaoke machine", "videoke (Philippine English)"],
     example: "We sang karaoke all night at my tita's birthday party.",
@@ -156,7 +205,8 @@ window.WORDS = [
     meaning: "Two pieces of bread with food such as meat, cheese, or vegetables between them.",
     short: "food between two slices of bread",
     morphology: { process: "Eponym", breakdown: "Named after John Montagu, 4th Earl of Sandwich" },
-    semantics: "Concrete noun; also used figuratively for anything placed between two things (\"sandwiched\").",
+    semantics:
+      'Concrete noun; also used figuratively for anything placed between two things ("sandwiched").',
     variations: ["sandwiches (plural)", "sandwiched (verb, figurative)"],
     example: "I packed a ham sandwich for lunch.",
     misspellings: ["sandwhich", "sanwich", "sandwitch"],
@@ -178,7 +228,8 @@ window.IDIOMS = [
   {
     idiom: "break the ice",
     ipa: "/breɪk ði aɪs/",
-    meaning: "To say or do something that makes people feel more relaxed, especially when meeting for the first time.",
+    meaning:
+      "To say or do something that makes people feel more relaxed, especially when meeting for the first time.",
     examples: [
       "Our teacher played a game to break the ice on the first day.",
       "He told a joke to break the ice at the meeting.",
@@ -248,6 +299,15 @@ window.IDIOMS = [
 ];
 
 window.PROCESSES = [
-  "Compounding", "Blending", "Clipping", "Acronym", "Initialism",
-  "Affixation (Derivation)", "Back-formation", "Conversion", "Borrowing", "Coinage", "Eponym",
+  "Compounding",
+  "Blending",
+  "Clipping",
+  "Acronym",
+  "Initialism",
+  "Affixation (Derivation)",
+  "Back-formation",
+  "Conversion",
+  "Borrowing",
+  "Coinage",
+  "Eponym",
 ];
