@@ -15,8 +15,6 @@
   --good-bg: light-dark(#e3f6ec, #12301f);
   --bad: light-dark(#c2343a, #ff8a8f);
   --bad-bg: light-dark(#fde7e8, #3a1418);
-  --ai: light-dark(#5b3fc4, #c4b5ff);
-  --ai-bg: light-dark(#eee9ff, #2a2356);
   --radius: 16px;
   --shadow: 0 1px 2px rgb(20 20 60 / 0.06), 0 8px 24px rgb(20 20 60 / 0.06);
   --serif: "Fraunces", Georgia, "Times New Roman", serif;
@@ -514,10 +512,6 @@ button.chip:hover {
   color: var(--muted);
   letter-spacing: 0.01em;
 }
-.tag.ai {
-  background: var(--ai-bg);
-  color: var(--ai);
-}
 .tag.local {
   background: var(--good-bg);
   color: var(--good);
@@ -740,14 +734,6 @@ blockquote::after {
 .na {
   color: var(--muted);
   font-style: italic;
-}
-.notice {
-  margin-top: 18px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--ink);
-  font-size: 0.92rem;
 }
 
 /* idiom */

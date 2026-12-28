@@ -4,16 +4,10 @@
   const IDIOMS = window.IDIOMS || [];
   const PROCESSES = window.PROCESSES || [];
 
-  // Routing uses #/page/arg links. The embedded preview can't change the hash,
-  // so there we keep the current path in a variable instead.
-  const MEMORY_NAV = !!window.PD_AI;
-  let memoryPath = "#/";
-  const currentPath = () => (MEMORY_NAV ? memoryPath : location.hash || "#/");
+  // routing uses #/page/arg links
+  const currentPath = () => location.hash || "#/";
   function go(path) {
-    if (MEMORY_NAV) {
-      memoryPath = path;
-      route();
-    } else location.hash = path;
+    location.hash = path;
   }
 
   // helpers
@@ -38,22 +32,6 @@
   const pick = (a, n) => shuffle(a).slice(0, n);
   const findWord = (q) => WORDS.find((w) => norm(w.word) === norm(q));
   const findIdiom = (q) => IDIOMS.find((i) => norm(i.idiom) === norm(q));
-
-  // localStorage cache so the same lookup isn't requested twice
-  const cache = {
-    get(k) {
-      try {
-        return JSON.parse(localStorage.getItem("pd:" + k));
-      } catch {
-        return null;
-      }
-    },
-    set(k, v) {
-      try {
-        localStorage.setItem("pd:" + k, JSON.stringify(v));
-      } catch {}
-    },
-  };
 
   // audio
   let currentAudio = null;
@@ -138,21 +116,6 @@
       synonyms,
       sourceUrls,
     };
-  }
-
-  // Gemini is turned off for now, see README on how to enable it again
-  const AI_ENABLED = false;
-  async function askAI(type, query = "") {
-    if (!AI_ENABLED) throw new Error("AI disabled");
-    if (window.PD_AI) return window.PD_AI(type, query); // preview mode only
-    const res = await fetch("/.netlify/functions/ai", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type, query }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "AI unavailable");
-    return data;
   }
 
   // Datamuse: synonyms, antonyms, rhymes, related forms, suggestions
@@ -492,7 +455,6 @@
 
         ${card("Sentence example", e.src.example, e.example ? `<blockquote>${esc(e.example)}</blockquote>` : NOT_AVAILABLE, "example")}
         ${card("Reference", "", refs ? `<ul class="refs">${refs}</ul>` : NOT_AVAILABLE, "reference")}
-        ${e.notice ? `<p class="notice">${esc(e.notice)}</p>` : ""}
       </article>`;
   }
 
@@ -529,22 +491,17 @@
 
     app.innerHTML = `${searchBar(query)}<div class="loading"><span class="spinner"></span>Looking up “${esc(query)}”…</div>`;
 
-    const cached = cache.get("word:" + norm(query));
-    const [dictR, aiR, wikiR, dmR] = await Promise.allSettled([
+    const [dictR, wikiR, dmR] = await Promise.allSettled([
       fetchDictionary(query),
-      cached && AI_ENABLED ? Promise.resolve(cached) : askAI("word", query),
       fetchWiktionary(query),
       fetchDatamuse(query),
     ]);
     if (!stillHere(query)) return;
     const d = dictR.status === "fulfilled" ? dictR.value : null;
-    const ai =
-      aiR.status === "fulfilled" && aiR.value && aiR.value.found !== false ? aiR.value : null;
     const wk = wikiR.status === "fulfilled" ? wikiR.value : null;
     const dm = dmR.status === "fulfilled" ? dmR.value : null;
-    if (ai && !cached) cache.set("word:" + norm(query), ai);
 
-    if (!d && !ai && !wk) {
+    if (!d && !wk) {
       const suggestions = await suggestWords(query).catch(() => []);
       app.innerHTML = `
         ${searchBar(query)}
@@ -569,7 +526,7 @@
       return;
     }
 
-    const w = ai?.word || d?.word || query;
+    const w = d?.word || query;
     const refs = [];
     if (d)
       refs.push({
@@ -590,34 +547,28 @@
         label: "Datamuse API (semantic relations & rhymes)",
         url: "https://www.datamuse.com/api/",
       });
-    if (ai) refs.push("AI-generated analysis (Google Gemini) — verify before citing.");
 
-    const morphology = ai?.morphology || wk?.morphology || null;
-    const variations = ai?.variations?.length ? ai.variations : dm?.forms || [];
+    const morphology = wk?.morphology || null;
+    const variations = dm?.forms || [];
 
     renderEntry({
       word: w,
-      pos: d?.pos || ai?.partOfSpeech || "",
-      ipa: d?.ipa || wk?.ipa || ai?.ipa || "",
+      pos: d?.pos || "",
+      ipa: d?.ipa || wk?.ipa || "",
       audio: d?.audio || "",
-      meaning: d?.meaning || ai?.meaning || "",
+      meaning: d?.meaning || "",
       morphology,
-      semantics: ai?.semantics || "",
       relations: dm,
       variations,
-      example: d?.example || ai?.example || "",
+      example: d?.example || "",
       refs,
       src: {
-        meaning: d?.meaning ? "dict" : ai?.meaning ? "ai" : "",
-        morphology: ai?.morphology ? "ai" : wk?.morphology ? "wiki" : "",
-        semantics: ai?.semantics ? "ai" : "",
-        variations: ai?.variations?.length ? "ai" : variations.length ? "dm" : "",
-        example: d?.example ? "dict" : ai?.example ? "ai" : "",
+        meaning: d?.meaning ? "dict" : "",
+        morphology: wk?.morphology ? "wiki" : "",
+        semantics: "",
+        variations: variations.length ? "dm" : "",
+        example: d?.example ? "dict" : "",
       },
-      notice:
-        ai || !AI_ENABLED
-          ? ""
-          : "AI analysis is unavailable right now. Showing data from the free dictionary APIs only.",
     });
   }
 
@@ -639,12 +590,12 @@
       </div>`;
   }
 
-  function renderIdiom(i, isAI) {
+  function renderIdiom(i, verified) {
     app.innerHTML = `
       ${searchBar(i.idiom, "Search an idiom…", "idiom")}
       <article class="entry idiom">
         <header class="entry-head center">
-          <p class="eyebrow-chip">Idiom ${isAI ? "" : `<span class="tag local">Verified</span>`}</p>
+          <p class="eyebrow-chip">Idiom ${verified ? `<span class="tag local">Verified</span>` : ""}</p>
           <h1 class="entry-word">${esc(i.idiom)}</h1>
           <div class="pron center">${speakBtn(i.idiom, "", "big")}<span class="ipa">${esc(i.ipa || "")}</span></div>
         </header>
@@ -671,7 +622,7 @@
       </article>`;
   }
 
-  // used when AI is off, the dictionary API has a lot of phrases too
+  // idioms that aren't in data.js, the dictionary API has a lot of phrases too
   async function idiomFromDictionary(q) {
     const d = await fetchDictionary(q).catch(() => null);
     if (!d || !d.meaning) throw new Error("notfound");
@@ -686,7 +637,6 @@
       ),
     );
     return {
-      found: true,
       idiom: d.word,
       ipa: d.ipa,
       meaning: d.meaning,
@@ -696,16 +646,11 @@
 
   async function pageIdiom(query) {
     const local = findIdiom(query);
-    if (local) return renderIdiom(local, false);
+    if (local) return renderIdiom(local, true);
     app.innerHTML = `${searchBar(query, "Search an idiom…", "idiom")}<div class="loading"><span class="spinner"></span>Looking up “${esc(query)}”…</div>`;
     try {
-      const cached = cache.get("idiom:" + norm(query));
-      const data =
-        (AI_ENABLED && cached) ||
-        (AI_ENABLED ? await askAI("idiom", query) : await idiomFromDictionary(query));
-      if (data.found === false) throw new Error("notfound");
-      if (!cached) cache.set("idiom:" + norm(query), data);
-      renderIdiom(data, true);
+      const data = await idiomFromDictionary(query);
+      renderIdiom(data, false);
     } catch (err) {
       app.innerHTML = `
         ${searchBar(query, "Search an idiom…", "idiom")}
@@ -856,33 +801,6 @@
     });
   }
 
-  function validAIQuiz(data) {
-    const qs = data?.questions;
-    if (!Array.isArray(qs) || qs.length < 5) return null;
-    const ok = qs
-      .slice(0, 5)
-      .every(
-        (q) =>
-          q &&
-          typeof q.question === "string" &&
-          Array.isArray(q.choices) &&
-          q.choices.length === 4 &&
-          Number.isInteger(q.answer) &&
-          q.answer >= 0 &&
-          q.answer < 4,
-      );
-    if (!ok) return null;
-    return qs.slice(0, 5).map((q) => ({
-      type: q.type,
-      question: q.question,
-      speak: q.type === "listen" || q.type === "pronunciation" ? q.speak || "" : "",
-      choices: q.choices.map(String),
-      answer: q.answer,
-      explanation: q.explanation || "",
-      ipaChoices: q.type === "pronunciation",
-    }));
-  }
-
   async function pageQuiz() {
     app.innerHTML = `
       <header class="page-head">
@@ -890,14 +808,6 @@
         <p class="lede">Five multiple-choice questions on meaning, spelling, pronunciation and word formation.</p>
       </header>
       <div class="start-grid">
-        ${
-          AI_ENABLED
-            ? `<button class="start" id="startAI" type="button">
-          <span class="feature-icon">${ICON.check}</span>
-          <b>AI quiz</b><small>New questions every time</small>
-        </button>`
-            : ""
-        }
         <button class="start" id="startLocal" type="button">
           <span class="feature-icon">${ICON.book}</span>
           <b>Start quiz</b><small>5 random questions from the featured words</small>
@@ -906,22 +816,6 @@
     const done = (score, total) => scoreScreen("Your score", score, total, "Try again", pageQuiz);
     document.getElementById("startLocal").onclick = () =>
       runQuestions(localQuiz(), { title: "Quiz", onDone: done, sourceNote: "Featured words" });
-    if (AI_ENABLED)
-      document.getElementById("startAI").onclick = async () => {
-        app.innerHTML = `<div class="loading"><span class="spinner"></span>Generating your quiz…</div>`;
-        let qs = null;
-        try {
-          qs = validAIQuiz(await askAI("quiz"));
-        } catch {}
-        if (qs)
-          runQuestions(qs, { title: "Quiz", onDone: done, sourceNote: "AI-generated questions" });
-        else
-          runQuestions(localQuiz(), {
-            title: "Quiz",
-            onDone: done,
-            sourceNote: "AI unavailable — using featured words",
-          });
-      };
   }
 
   function pagePronunciation() {
@@ -1000,16 +894,6 @@
         return pageHome();
     }
   }
-  if (MEMORY_NAV) {
-    // preview mode: handle the links ourselves
-    document.addEventListener("click", (e) => {
-      const a = e.target.closest('a[href^="#/"]');
-      if (!a) return;
-      e.preventDefault();
-      go(a.getAttribute("href"));
-    });
-  } else {
-    window.addEventListener("hashchange", route);
-  }
+  window.addEventListener("hashchange", route);
   route();
 })();

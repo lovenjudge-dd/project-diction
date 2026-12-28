@@ -24,7 +24,3 @@ python3 -m http.server -d public
 ## Deploy
 
 The site is on Netlify and publishes the `public/` folder. Every push to `main` deploys.
-
-## Gemini (turned off)
-
-`AI_ENABLED` is set to `false` in `public/app.js`. To turn it back on, set it to `true`, restore `netlify/functions/ai.mjs` from git history and add `GEMINI_API_KEY` in Netlify.
